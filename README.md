@@ -1,8 +1,20 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Codecurrent Logo" width="200"/>
+  <img src="assets/logo.svg" width="120" />
 </p>
 
-# Codecurrent
+<h1 align="center">Codecurrent</h1>
+
+<p align="center">
+  ⚡ Real-time code collaboration platform
+</p>
+
+<p align="center">
+  <a href="https://codecurrent.onrender.com/">
+    <img src="https://img.shields.io/badge/🚀%20Launch%20App-black?style=for-the-badge&logo=render" />
+  </a>
+</p>
+
+## Codecurrent
 
 Codecurrent is a browser-first architecture intelligence tool for GitHub repositories and local folders.
 
