@@ -9,6 +9,7 @@ This branch changes the first impression of Codecurrent from a compact app start
 - Reworks the landing page into a red/rose/orange theme instead of the previous blue/purple look.
 - Aligns the landing background, cards, dashboard preview, inputs, footer, and muted text colors with the main app's reddish theme.
 - Adds simple ACP-inspired motion: staged hero reveal, card reveal, floating dashboard preview, pulsing architecture nodes, and a subtle scan sweep.
+- Redesigns the first-page brand mark into a clearer Codecurrent arc/network logo and tightens the hero input alignment.
 - Adds a clear hero message: "Understand any open-source repo in minutes".
 - Adds a prominent GitHub repository URL input in the hero.
 - Adds Analyze GitHub Repo and View Demo Report CTAs.
