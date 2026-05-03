@@ -10,13 +10,13 @@ const DARK = {
   text: '#e6edf3',
   textDim: '#8b949e',
   textFaint: '#6e7681',
-  accent: '#a78bfa', // Codecurrent purple
-  accentSoft: 'rgba(167,139,250,0.16)',
+  accent: '#fca5a5', // Codecurrent red
+  accentSoft: 'rgba(252,165,165,0.16)',
   green: '#3fb950',
   amber: '#d29922',
   red: '#f85149',
-  spark: '#a78bfa',
-  sparkBg: 'rgba(167,139,250,0.18)',
+  spark: '#fca5a5',
+  sparkBg: 'rgba(252,165,165,0.18)',
 };
 
 const LIGHT = {
@@ -26,13 +26,13 @@ const LIGHT = {
   text: '#1f2328',
   textDim: '#656d76',
   textFaint: '#8c959f',
-  accent: '#6f42c1',
-  accentSoft: 'rgba(111,66,193,0.12)',
+  accent: '#dc2626',
+  accentSoft: 'rgba(220,38,38,0.12)',
   green: '#1a7f37',
   amber: '#9a6700',
   red: '#cf222e',
-  spark: '#6f42c1',
-  sparkBg: 'rgba(111,66,193,0.12)',
+  spark: '#dc2626',
+  sparkBg: 'rgba(220,38,38,0.12)',
 };
 
 // Named accent presets. Users can also pass any hex/CSS color directly.
