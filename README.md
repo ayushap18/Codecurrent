@@ -1,21 +1,16 @@
 <p align="center">
   <img src="assets/logo.svg" width="120" />
 </p>
-
-<h1 align="center">Codecurrent</h1>
-
-<p align="center">
+<h1><p align="center">
   ⚡ Real-time code collaboration platform
-</p>
+</p> </h1>
 
 <p align="center">
   <a href="https://codecurrent.onrender.com/">
     <img src="https://img.shields.io/badge/🚀%20Launch%20App-black?style=for-the-badge&logo=render" />
   </a>
 </p>
-
-## Codecurrent
-
+<h1 align="center">Codecurrent</h1>
 Codecurrent is a browser-first architecture intelligence tool for GitHub repositories and local folders.
 
 It helps you understand large codebases quickly with dependency mapping, blast-radius analysis, code health metrics, and security-oriented signals. This repo also includes **Codecurrent Card**, a GitHub Action that renders an auto-updating SVG status card for your README.
