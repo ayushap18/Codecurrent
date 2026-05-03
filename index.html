@@ -235,6 +235,8 @@ body{font-family:'JetBrains Mono',monospace;background:radial-gradient(circle at
 .repo-analyzer-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .landing-input{height:50px;border-radius:11px;background:#050914;border:1px solid rgba(255,255,255,0.12);color:#fff;font-family:inherit;font-size:13px;padding:0 16px}
 .repo-analyzer-row .landing-input{grid-column:1/-1}
+.landing-auth-row{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:10px;margin-top:10px}
+.landing-auth-row .auth-select,.landing-auth-row .landing-input{height:44px;min-height:44px}
 .landing-input:focus{outline:none;border-color:#ff4d5e;box-shadow:0 0 0 3px rgba(255,77,94,0.16)}
 .landing-btn{min-height:50px;border-radius:11px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#ffe4e7;font-family:inherit;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;cursor:pointer;white-space:nowrap}
 .landing-btn:hover{border-color:rgba(255,107,122,0.45);color:#fff;transform:translateY(-1px)}
@@ -568,6 +570,7 @@ body{height:100dvh;min-height:100dvh}
 .landing-hero{padding:46px 0 36px}
 .landing-hero-grid{grid-template-columns:1fr;gap:30px}
 .repo-analyzer-row{grid-template-columns:1fr}
+.landing-auth-row{grid-template-columns:1fr}
 .dashboard-preview{border-radius:18px}
 .card-grid{grid-template-columns:1fr 1fr}
 .sample-grid{grid-template-columns:1fr 1fr}
@@ -3725,6 +3728,9 @@ function Icon(props){
         case 'lock':
             children=[React.createElement('rect',Object.assign({key:'r1',x:'5',y:'11',width:'14',height:'10',rx:'2'},common)),React.createElement('path',Object.assign({key:'p1',d:'M8 11V8a4 4 0 0 1 8 0v3'},common))];
             break;
+        case 'unlock':
+            children=[React.createElement('rect',Object.assign({key:'r1',x:'5',y:'11',width:'14',height:'10',rx:'2'},common)),React.createElement('path',Object.assign({key:'p1',d:'M8 11V8a4 4 0 0 1 7.5-2'},common))];
+            break;
         case 'factory':
             children=[React.createElement('path',Object.assign({key:'p1',d:'M3 21h18'},common)),React.createElement('path',Object.assign({key:'p2',d:'M5 21V9l5 3V9l5 3V6l4 2v13'},common)),React.createElement('path',Object.assign({key:'p3',d:'M15 6V3h3v5'},common))];
             break;
@@ -4417,7 +4423,17 @@ function App(){
             }
 
             return beginRepoAnalysis();
-        }).catch(function(e){if(e!=='cancelled'){setError(e.message||e);setLoading(false);}});
+        }).catch(function(e){
+            if(e!=='cancelled'){
+                var message=e.message||e;
+                if(String(message).match(/invalid token|bad credentials|expired token|401/i)){
+                    setError('Your GitHub token is invalid or expired. Switch to No Auth to continue with public repositories, paste a fresh token, or try a sample repo.');
+                }else{
+                    setError(message);
+                }
+                setLoading(false);
+            }
+        });
     }
 
     function launchLocalFolderPicker(compiledPatterns){
@@ -5910,6 +5926,15 @@ function App(){
     function analyzePR(){if(!prUrl||!repoInfo)return;var m=prUrl.match(/\/pull\/(\d+)/);if(!m){showNotification('Invalid PR URL','error');return;}GitHub.getPR(repoInfo.owner,repoInfo.repo,m[1]).then(function(pr){if(pr)setPrData(pr);else showNotification('Could not load PR','error');});}
     function resetAnalysis(){setData(null);setSelected(null);setBlastRadius(null);setOwnership(null);setRepoInfo(null);setRepoUrl('');setPrData(null);setFolderFilter(null);setLocalDirHandle(null);setLocalSourceKind(null);zipArchiveRef.current=null;zipFileRef.current=null;window.history.replaceState({},'',window.location.pathname);}
     function filterByFolder(path){setFolderFilter(function(prev){return prev===path?null:path;});}
+    function changeAuthMethod(value){
+        setAuthMethod(value);
+        setError(null);
+        if(value==='none'){
+            setToken('');
+            GitHub.token=null;
+            GitHub.installationToken=null;
+        }
+    }
     function renderStartPage(){
         var sampleReports=[
             ['Next.js','Web app','Next.js','82'],
@@ -5941,6 +5966,13 @@ function App(){
             setRepoUrl('vercel/next.js');
             showNotification('Sample repo loaded. Press Analyze GitHub Repo to run it.','success');
         }
+        function continueWithoutToken(){
+            setAuthMethod('none');
+            setToken('');
+            setError(null);
+            showNotification('Switched to No Auth. Public repos can be analyzed without a token.','success');
+            setTimeout(function(){if(repoUrl)analyze();},0);
+        }
         function renderAnalyzerState(){
             if(loading){
                 return React.createElement('div',{className:'analyzer-state','aria-live':'polite'},
@@ -5952,13 +5984,18 @@ function App(){
                 );
             }
             if(error){
+                var tokenError=String(error).match(/token|auth|401|credentials/i);
                 return React.createElement('div',{className:'analyzer-state'},
                     React.createElement('div',{className:'state-title'},'Could not analyze that repository'),
-                    React.createElement('div',{className:'state-copy'},'Common causes include a private repository, GitHub rate limits, a repo that is too large, or an invalid URL.'),
+                    React.createElement('div',{className:'state-copy'},error),
+                    React.createElement('div',{className:'state-copy',style:{marginTop:8}},'Common causes include a private repository, GitHub rate limits, a repo that is too large, an invalid URL, or an expired GitHub token.'),
                     React.createElement('div',{className:'error-list'},
-                        ['Repository is private','GitHub rate limit reached','Repo is too large','Invalid URL'].map(function(item){return React.createElement('div',{key:item},item);})
+                        ['Repository is private','GitHub rate limit reached','Repo is too large','Invalid URL','Token expired or revoked'].map(function(item){return React.createElement('div',{key:item},item);})
                     ),
-                    React.createElement('button',{className:'landing-btn',style:{marginTop:12},onClick:setSampleRepo,type:'button'},React.createElement(Icon,{name:'spark',size:'m'}),'Try sample repo')
+                    React.createElement('div',{style:{display:'flex',gap:10,flexWrap:'wrap',marginTop:12}},
+                        tokenError&&React.createElement('button',{className:'landing-btn primary',onClick:continueWithoutToken,type:'button'},React.createElement(Icon,{name:'unlock',size:'m'}),'Continue without token'),
+                        React.createElement('button',{className:'landing-btn',onClick:setSampleRepo,type:'button'},React.createElement(Icon,{name:'spark',size:'m'}),'Try sample repo')
+                    )
                 );
             }
             return React.createElement('div',{className:'analyzer-state'},
@@ -5991,6 +6028,15 @@ function App(){
                                     React.createElement('input',{className:'landing-input','aria-label':'GitHub repository URL',placeholder:'https://github.com/vercel/next.js',value:repoUrl,onChange:function(e){setRepoUrl(e.target.value);},onKeyDown:function(e){if(e.key==='Enter'&&!loading)analyze();}}),
                                     React.createElement('button',{className:'landing-btn primary',onClick:analyze,disabled:loading||!repoUrl,type:'button'},React.createElement(Icon,{name:loading?'activity':'search',size:'m'}),'Analyze GitHub Repo'),
                                     React.createElement('button',{className:'landing-btn',onClick:setSampleRepo,type:'button'},React.createElement(Icon,{name:'eye',size:'m'}),'View Demo Report')
+                                ),
+                                React.createElement('div',{className:'landing-auth-row'},
+                                    React.createElement('select',{className:'auth-select','aria-label':'Authentication Method',value:authMethod,onChange:function(e){changeAuthMethod(e.target.value);}},
+                                        React.createElement('option',{value:'none'},'No Auth / continue public'),
+                                        React.createElement('option',{value:'pat'},'Token (PAT)'),
+                                        React.createElement('option',{value:'github_app'},'GitHub App')
+                                    ),
+                                    authMethod==='pat'&&React.createElement('input',{className:'landing-input',type:'password','aria-label':'GitHub Token',placeholder:'Paste a new GitHub token',value:token,onChange:function(e){setToken(e.target.value);},onKeyDown:function(e){if(e.key==='Enter'&&!loading)analyze();}}),
+                                    authMethod==='github_app'&&React.createElement('button',{className:'landing-btn',onClick:function(){setShowKeyModal(true);},type:'button'},React.createElement(Icon,{name:privateKey?'key':'shield',size:'m'}),privateKey?'Private key set':'Set GitHub App key')
                                 ),
                                 renderAnalyzerState()
                             ),
@@ -6055,7 +6101,7 @@ function App(){
                         )
                     ),
                     React.createElement('div',{className:'mobile-secondary-row'},
-                        React.createElement('select',{className:'auth-select','aria-label':'Authentication Method',value:authMethod,onChange:function(e){setAuthMethod(e.target.value);}},
+                        React.createElement('select',{className:'auth-select','aria-label':'Authentication Method',value:authMethod,onChange:function(e){changeAuthMethod(e.target.value);}},
                             React.createElement('option',{value:'none'},'No Auth'),
                             React.createElement('option',{value:'pat'},'Token'),
                             React.createElement('option',{value:'github_app'},'App')
@@ -6103,7 +6149,7 @@ function App(){
             ),
             React.createElement('div',{className:'repo-input-group'},
                 React.createElement('input',{className:'repo-input','aria-label':'Repository URL',placeholder:'owner/repo or GitHub URL',value:repoUrl,onChange:function(e){setRepoUrl(e.target.value);},onKeyDown:function(e){if(e.key==='Enter'&&!loading)analyze();}}),
-                React.createElement('select',{className:'auth-select','aria-label':'Authentication Method',value:authMethod,onChange:function(e){setAuthMethod(e.target.value);}},
+                React.createElement('select',{className:'auth-select','aria-label':'Authentication Method',value:authMethod,onChange:function(e){changeAuthMethod(e.target.value);}},
                     React.createElement('option',{value:'none'},'No Auth'),
                     React.createElement('option',{value:'pat'},'Token (PAT)'),
                     React.createElement('option',{value:'github_app'},'GitHub App')

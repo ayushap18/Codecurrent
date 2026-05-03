@@ -13,6 +13,7 @@ This branch changes the first impression of Codecurrent from a compact app start
 - Adds a realistic static dashboard preview with repo health, architecture map, dependencies, contributor activity, AI summary, and risk signals.
 - Adds How it works, feature cards, sample report cards, developer use cases, and a full footer.
 - Adds empty, loading, and error state messaging before a repository report exists.
+- Adds a visible auth selector in the hero, including a No Auth / continue public path for expired or invalid tokens.
 - Keeps the existing analyzer functionality intact after a repo, folder, or ZIP is loaded.
 
 ## Branch
