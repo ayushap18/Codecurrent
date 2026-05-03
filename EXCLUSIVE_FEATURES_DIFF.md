@@ -7,6 +7,8 @@ This branch changes the first impression of Codecurrent from a compact app start
 - Adds a sticky landing navbar with Product, How it works, Demo, GitHub, and an Analyze Repo CTA.
 - Removes the Sign in link from the landing page.
 - Reworks the landing page into a red/rose/orange theme instead of the previous blue/purple look.
+- Aligns the landing background, cards, dashboard preview, inputs, footer, and muted text colors with the main app's reddish theme.
+- Adds simple ACP-inspired motion: staged hero reveal, card reveal, floating dashboard preview, pulsing architecture nodes, and a subtle scan sweep.
 - Adds a clear hero message: "Understand any open-source repo in minutes".
 - Adds a prominent GitHub repository URL input in the hero.
 - Adds Analyze GitHub Repo and View Demo Report CTAs.
