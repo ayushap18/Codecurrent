@@ -1,4 +1,4 @@
-![Codecurrent LOGO ](assets/logo.svg)
+![Codecurrent LOGO ](assets/logo.svg align="center")
 
 # Codecurrent
 
