@@ -4,6 +4,13 @@ Codecurrent is a browser-first architecture intelligence tool for GitHub reposit
 
 It helps you understand large codebases quickly with dependency mapping, blast-radius analysis, code health metrics, and security-oriented signals. This repo also includes **Codecurrent Card**, a GitHub Action that renders an auto-updating SVG status card for your README.
 
+
+## Visual showcase
+
+![Codecurrent Interface - Architecture Visualization](assets/thumbnail.png)
+
+**Codecurrent in action:** Visualize dependencies, analyze health metrics, detect cycles, and explore code ownership across your entire codebase—all in your browser.
+
 ## Highlights
 
 - Interactive dependency graph with folder/layer visual modes
