@@ -33,8 +33,9 @@ Then paste `owner/repo` or a full GitHub URL in the app.
 
 ## Visual showcase
 
-> **Thumbnail showcase** coming soon...
-> We're preparing a visual preview showing the main interface and card examples. Check back for an updated view of Codecurrent in action.
+![Codecurrent Interface - Architecture Visualization](assets/thumbnail.png)
+
+**Codecurrent in action:** Visualize dependencies, analyze health metrics, detect cycles, and explore code ownership across your entire codebase—all in your browser.
 
 ## Local analysis flow
 
