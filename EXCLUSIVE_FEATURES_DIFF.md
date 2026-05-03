@@ -1,0 +1,21 @@
+# Exclusive Features Branch Diff
+
+This branch changes the first impression of Codecurrent from a compact app start screen into a production-style SaaS/devtool landing page.
+
+## What is different
+
+- Adds a sticky landing navbar with Product, How it works, Demo, GitHub, and an Analyze Repo CTA.
+- Removes the Sign in link from the landing page.
+- Reworks the landing page into a red/rose/orange theme instead of the previous blue/purple look.
+- Adds a clear hero message: "Understand any open-source repo in minutes".
+- Adds a prominent GitHub repository URL input in the hero.
+- Adds Analyze GitHub Repo and View Demo Report CTAs.
+- Adds a realistic static dashboard preview with repo health, architecture map, dependencies, contributor activity, AI summary, and risk signals.
+- Adds How it works, feature cards, sample report cards, developer use cases, and a full footer.
+- Adds empty, loading, and error state messaging before a repository report exists.
+- Keeps the existing analyzer functionality intact after a repo, folder, or ZIP is loaded.
+
+## Branch
+
+- Branch: `exclusive-features`
+- Base: `main`
