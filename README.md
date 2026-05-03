@@ -1,4 +1,6 @@
-![Codecurrent LOGO ](assets/logo.svg align="center")
+<p align="center">
+  <img src="assets/logo.svg" alt="Codecurrent Logo" width="200"/>
+</p>
 
 # Codecurrent
 
