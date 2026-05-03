@@ -31,6 +31,11 @@ open index.html
 
 Then paste `owner/repo` or a full GitHub URL in the app.
 
+## Visual showcase
+
+> **Thumbnail showcase** coming soon...
+> We're preparing a visual preview showing the main interface and card examples. Check back for an updated view of Codecurrent in action.
+
 ## Local analysis flow
 
 1. Click **Open Folder**.
