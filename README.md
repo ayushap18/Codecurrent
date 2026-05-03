@@ -1,3 +1,5 @@
+(assets/logo.svg)
+
 # Codecurrent
 
 Codecurrent is a browser-first architecture intelligence tool for GitHub repositories and local folders.
