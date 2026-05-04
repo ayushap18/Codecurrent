@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="redGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff5f5f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#cc0000;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <g transform="translate(100, 100)">
+    <!-- Outer arc (main C structure) -->
+    <path d="M -40 -60 A 80 80 0 0 1 -40 60" stroke="url(#redGradient)" stroke-width="16" fill="none" stroke-linecap="round"/>
+    
+    <!-- Mid arc -->
+    <path d="M -20 -50 A 60 60 0 0 1 -20 50" stroke="#ff5f5f" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.9"/>
+    
+    <!-- Inner arc -->
+    <path d="M 0 -40 A 40 40 0 0 1 0 40" stroke="#ff5f5f" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/>
+    
+    <!-- Connecting nodes and branches -->
+    <!-- Upper right nodes -->
+    <circle cx="50" cy="-30" r="8" fill="url(#redGradient)"/>
+    <line x1="10" y1="-35" x2="42" y2="-35" stroke="#ff5f5f" stroke-width="5" stroke-linecap="round"/>
+    
+    <circle cx="65" cy="-50" r="6" fill="#ff5f5f"/>
+    <line x1="45" y1="-40" x2="60" y2="-48" stroke="#ff5f5f" stroke-width="4" stroke-linecap="round"/>
+    
+    <circle cx="70" cy="-10" r="7" fill="#ff5f5f"/>
+    <line x1="25" y1="-10" x2="63" y2="-10" stroke="#ff5f5f" stroke-width="5" stroke-linecap="round"/>
+    
+    <!-- Lower right nodes -->
+    <circle cx="55" cy="35" r="8" fill="url(#redGradient)"/>
+    <line x1="15" y1="35" x2="47" y2="35" stroke="#ff5f5f" stroke-width="5" stroke-linecap="round"/>
+    
+    <circle cx="72" cy="12" r="6" fill="#ff5f5f"/>
+    <line x1="50" y1="30" x2="68" y2="18" stroke="#ff5f5f" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

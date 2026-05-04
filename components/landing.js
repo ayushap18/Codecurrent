@@ -370,7 +370,5 @@ function LandingPageComponent(props) {
   );
 }
 
-// Export for use in index.html
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = LandingPageComponent;
-}
+// Export to window for use in index.html
+window.LandingPageComponent = LandingPageComponent;

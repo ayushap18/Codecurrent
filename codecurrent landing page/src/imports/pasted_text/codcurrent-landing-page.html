@@ -1,0 +1,78 @@
+ROLE & CONTEXT
+You are a senior creative frontend engineer building a production-grade, visually stunning 3D landing page for CodeCurrent — an open-source architecture intelligence tool that lets developers understand any GitHub repository in minutes. The site already exists as a flat design. Your job is to completely reimagine it with immersive 3D, crimson-red aesthetics, and premium motion effects while keeping all the original sections and copy intact.
+TECH STACK (MANDATORY)
+Framework: Vanilla HTML + CSS + JavaScript (single self-contained file, no build step)
+3D Engine: Three.js r128 via CDN (cdnjs.cloudflare.com)
+Animation: GSAP 3 for scroll-triggered animations + CSS custom properties for reactive theming
+Fonts: JetBrains Mono (Google Fonts) for all text — monospace throughout, matching the original
+Shaders: Inline GLSL via <script type="x-shader"> for custom WebGL effects
+Particles: Three.js BufferGeometry with custom vertex shader — no external particle libs
+COLOR SYSTEM
+Base: #0a0203 (near-black with crimson undertone)
+Surface: #110305, #1a0508 (card backgrounds)
+Primary Red: #dc2626 (crimson — primary CTA, accents)
+Glow Red: #ef4444 (hover states, active glow)
+Deep Red: #7f1d1d (borders, secondary accents)
+Hot Red: #f87171 (text labels, tags)
+Text Primary: #f8fafc
+Text Muted: #94a3b8
+Wire/Grid: #3b0a0a at 30% opacity for 3D geometry lines
+// Never use pure black. Background always has a warm crimson darkness to it.
+HERO SECTION — FULL 3D IMMERSION
+Mount a full-viewport Three.js canvas as the hero background. Inside the scene:
+
+1. Floating Node Graph: Generate 120 nodes as small crimson spheres (SphereGeometry(0.05)) connected by thin lines (LineSegments) forming a dynamic dependency graph. Nodes drift slowly using Perlin-style sine noise on position. Lines pulse opacity 0.1→0.4 rhythmically. This represents a codebase architecture map.
+
+2. Central Glowing Orb: A large sphere (radius 1.2) with a custom ShaderMaterial — Fresnel glow effect in crimson red. The orb slowly rotates. Add UnrealBloomPass post-processing for volumetric glow. The orb emits crimson point light that illuminates nearby nodes.
+
+3. Particle Field: 3000 particles in a BufferGeometry cloud — tiny white dots drifting upward slowly like floating data. Each particle has randomized speed and size (0.5px–2px). They wrap vertically so it's infinite.
+
+4. Wireframe Ring: A TorusGeometry(2.5, 0.01, 8, 80) wireframe ring rotating around the orb on the XZ plane — crimson red, low opacity 0.3. A second ring on the XY plane rotating the opposite direction.
+
+5. Mouse Parallax: The entire Three.js scene responds to mouse movement — nodes shift subtly on mouse X/Y (damped lerp). Camera tilts ±5 degrees. Creates deep 3D parallax illusion.
+
+Overlay the hero text on top of the canvas using absolute positioning. The text "Understand any open-source repo in minutes" uses GSAP to animate in word-by-word with a 3D flip transform (rotateX(-90deg → 0deg) staggered. "source repo" stays crimson as in the original.
+SCROLL EFFECTS & SECTIONS
+Use IntersectionObserver + GSAP for all scroll triggers:
+
+Section Transitions: Every section fades in from translateY(60px) opacity(0) with a 0.6s ease-out. Cards stagger with 80ms delay between each.
+
+"How it works" cards: Each of the 3 step cards has a 3D tilt effect on hover — CSS perspective(800px) rotateX/Y(±8deg) tracking mouse position within the card. Cards have a crimson inner glow border that intensifies on hover using box-shadow: inset 0 0 20px #dc262620, 0 0 40px #dc262615.
+
+Feature Grid cards: Same tilt effect. The icon in each card is a mini Three.js canvas (80×80px) rendering a small rotating 3D icon relevant to the feature — a wireframe cube for "Architecture graph", a rotating torus for "Dependency intelligence", etc.
+
+Sample Reports section: Cards float on a 3D perspective grid. On hover, the hovered card lifts in Z (translateZ(20px) scale(1.04)) and adjacent cards tilt away. Complexity score animates from 0 to final value with a counter effect on scroll enter.
+
+Scroll progress bar: A 1px crimson line at the top of the viewport that grows from 0% to 100% width as the user scrolls. Glows with box-shadow: 0 0 8px #dc2626.
+NAVIGATION
+Glassmorphism nav bar — background: rgba(10,2,3,0.7); backdrop-filter: blur(20px) — with a 1px bottom border in crimson at 20% opacity. On scroll past 100px, the border brightens to 60% opacity with a 0.3s transition.
+
+Nav links have a crimson underline that slides in from left on hover using ::after pseudo-element with scaleX(0→1).
+
+"Analyze Repo" CTA button: solid crimson background with a shimmer sweep animation — a white diagonal gradient that crosses the button every 2s. On hover, button expands slightly and glows.
+DEMO REPORT CARD (RIGHT SIDE OF HERO)
+The demo report panel floats in 3D — give it a CSS 3D card treatment: transform: perspective(1200px) rotateY(-12deg) rotateX(4deg). On hover, it smoothly levels out to rotateY(0) rotateX(0).
+
+The Architecture Map Preview replaces the static colored boxes with a live mini Three.js scene (200×140px canvas) — same node graph as the hero but zoomed in, showing labeled nodes (ui, app, tests, api) as floating spheres with text sprites. Edges between them pulse.
+
+Repo Health Score "86": Animates in with a count-up from 0 when the card enters viewport. A circular SVG progress ring draws around it simultaneously.
+
+Risk signal badges pulse with a subtle crimson heartbeat animation (scale 1.0→1.03→1.0 every 2s).
+INPUT FIELD
+The GitHub URL input has a scanning line animation when focused — a thin crimson line sweeps left-to-right inside the input like a terminal scanner, 1.5s loop. Border shifts from #3b0a0a to #dc2626 on focus with a glow.
+
+"Analyze GitHub Repo" button: On click, triggers a particle burst — 20 small crimson particles explode from the button center using JS canvas overlay, then fade out. The button text morphs to a loading spinner for 1.5s then snaps back.
+FOOTER
+Footer background has a subtle crimson radial gradient from center-bottom — very dark, almost imperceptible: radial-gradient(ellipse 60% 40% at 50% 100%, #3b0a0a18, transparent).
+
+Footer links have a micro hover animation — character-by-character color shift using JS split text, each character delays by 20ms.
+
+Copyright line: "© 2026 Codecurrent. Built by Ayush." — keep exactly as-is.
+PERFORMANCE RULES
+Respect prefers-reduced-motion: wrap all GSAP and Three.js animations in a media query check — disable particle movement and tilt effects if reduced motion is preferred.
+Resize handler: Three.js camera aspect + renderer size must update on window resize with debounce 150ms.
+RAF loop: Use a single requestAnimationFrame loop for all Three.js scenes. Pause/resume using IntersectionObserver on each canvas container — don't animate offscreen canvases.
+All CDN resources must load from cdnjs.cloudflare.com or fonts.googleapis.com only.
+Output: One single index.html file. No external JS/CSS files. Everything inline.
+CONTENT TO PRESERVE VERBATIM
+All section headings, body copy, nav links, card titles, feature names, sample report names (Next.js, React, Node.js API, Supabase App, Monorepo), complexity scores (82, 71, 78, 69, 88), use-case names (New contributors, Maintainers, Engineering teams, Project reviewers), and all footer links must match the original exactly. Do not add, remove, or reword any content. Only the visual presentation changes.

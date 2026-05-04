@@ -54,7 +54,5 @@ function AppRouter(props) {
   });
 }
 
-// Export for use in index.html
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = AppRouter;
-}
+// Export to window for use in index.html
+window.AppRouter = AppRouter;
