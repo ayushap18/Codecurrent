@@ -763,6 +763,9 @@ body{height:100dvh;min-height:100dvh}
 </head>
 <body>
 <div id="root"></div>
+<!-- Modular Components (new-frontend branch) -->
+<script src="components/landing.js"></script>
+<script src="components/router.js"></script>
 <script type="text/babel">
 /*
  * Codecurrent is intentionally shipped as one HTML file.
@@ -7189,7 +7192,21 @@ function App(){
     );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(ErrorBoundary,null,React.createElement(App)));
+ReactDOM.createRoot(document.getElementById('root')).render(
+  React.createElement(
+    ErrorBoundary,
+    null,
+    React.createElement(AppRouter, {
+      landingComponent: LandingPageComponent,
+      mainAppComponent: App,
+      Icon: Icon,
+      steps: steps,
+      features: features,
+      sampleReports: sampleReports,
+      useCases: useCases,
+    })
+  )
+);
 </script>
 </body>
 </html>
