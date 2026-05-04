@@ -169,17 +169,15 @@ export function ReportReel() {
 }
 
 function Dot({ index, scrollYProgress }: { index: number; scrollYProgress: any }) {
-  const total = SLIDES.length - 1;
-  const center = index / total;
-  const half = 0.5 / total;
+  const range = getProgressRange(index, SLIDES.length - 1);
   const scale = useTransform(
     scrollYProgress,
-    [center - half, center, center + half],
+    range,
     [1, 2.4, 1]
   );
   const opacity = useTransform(
     scrollYProgress,
-    [center - half, center, center + half],
+    range,
     [0.4, 1, 0.4]
   );
   return (
@@ -201,12 +199,10 @@ function SlideView({
   scrollYProgress: any;
   onOpenBrief: () => void;
 }) {
-  const total = SLIDES.length - 1;
-  const center = total > 0 ? index / total : 0;
-  const half = total > 0 ? 0.5 / total : 1;
+  const range = getProgressRange(index, SLIDES.length - 1);
   const opacity = useTransform(
     scrollYProgress,
-    [center - half, center, center + half],
+    range,
     [0.25, 1, 0.25]
   );
 
@@ -315,6 +311,16 @@ function SlideView({
       </div>
     </motion.div>
   );
+}
+
+function getProgressRange(index: number, total: number): [number, number, number] {
+  if (total <= 0) return [0, 0.5, 1];
+  const center = index / total;
+  const half = 0.5 / total;
+  const start = Math.max(0, center - half);
+  const end = Math.min(1, center + half);
+  const clampedCenter = Math.min(end, Math.max(start, center));
+  return [start, clampedCenter, end];
 }
 
 function BriefModalPortal({ slide, onClose }: { slide: Slide; onClose: () => void }) {
