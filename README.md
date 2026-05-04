@@ -62,6 +62,12 @@ It helps you understand large codebases quickly with dependency mapping, blast-r
 | `tests/` | Core parser/analyzer regression tests and fixtures |
 | `docs/` | Architecture and internals documentation |
 
+## Prerequisites
+
+- **Browser app** — any modern browser (Chrome, Firefox, Edge, Safari). No installation required.
+- **Card GitHub Action** — Node.js ≥ 18 on the Actions runner (standard `ubuntu-latest` includes this).
+- **Tests** — Node.js ≥ 18 on your local machine.
+
 ## Quick start
 
 **macOS / Linux**
