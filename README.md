@@ -1,20 +1,40 @@
 <p align="center">
   <img src="assets/logo.svg" width="120" />
 </p>
-<h1><p align="center">
-  ⚡ Real-time code collaboration platform
-</p> </h1>
+
+<h1 align="center">⚡ Codecurrent</h1>
+
+<p align="center">
+  <strong>Browser-first architecture intelligence for GitHub repos and local folders</strong>
+</p>
 
 <p align="center">
   <a href="https://codecurrent.onrender.com/">
-    <img src="https://img.shields.io/badge/🚀%20Launch%20App-black?style=for-the-badge&logo=render" />
+    <img src="https://img.shields.io/badge/🚀%20Launch%20App-black?style=for-the-badge&logo=render" alt="Launch App" />
   </a>
 </p>
-<h1 align="center">Codecurrent</h1>
+
+<p align="center">
+  <a href="https://github.com/ayushap18/Codecurrent/stargazers">
+    <img src="https://img.shields.io/github/stars/ayushap18/Codecurrent?style=flat-square&logo=github" alt="GitHub Stars" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" />
+  </a>
+  <a href="https://github.com/ayushap18/Codecurrent/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ayushap18/Codecurrent/ci.yml?label=CI&style=flat-square&logo=github-actions" alt="CI Status" />
+  </a>
+  <a href="https://github.com/ayushap18/Codecurrent/commits/main">
+    <img src="https://img.shields.io/github/last-commit/ayushap18/Codecurrent?style=flat-square" alt="Last Commit" />
+  </a>
+  <img src="https://img.shields.io/badge/node-%3E%3D18-green?style=flat-square&logo=node.js" alt="Node Version" />
+</p>
+
+---
+
 Codecurrent is a browser-first architecture intelligence tool for GitHub repositories and local folders.
 
 It helps you understand large codebases quickly with dependency mapping, blast-radius analysis, code health metrics, and security-oriented signals. This repo also includes **Codecurrent Card**, a GitHub Action that renders an auto-updating SVG status card for your README.
-
 
 ## Visual showcase
 
@@ -24,12 +44,14 @@ It helps you understand large codebases quickly with dependency mapping, blast-r
 
 ## Highlights
 
-- Interactive dependency graph with folder/layer visual modes
-- Blast-radius and coupling visibility for safer refactors
-- Code ownership and activity hotspots
-- Pattern and anti-pattern detection
-- Local folder analysis with privacy-first processing in browser
-- Export support for JSON, text, markdown, and SVG graph views
+| Feature | Description |
+|---|---|
+| 🔗 **Dependency graph** | Interactive graph with folder and layer visual modes |
+| 💥 **Blast-radius analysis** | See coupling and change impact for safer refactors |
+| 👤 **Code ownership** | Activity hotspots and per-file ownership signals |
+| 🔍 **Pattern detection** | Spot patterns and anti-patterns across the codebase |
+| 🔒 **Privacy-first** | Local folder analysis runs entirely in your browser |
+| 📤 **Export** | Export to JSON, text, markdown, and SVG graph views |
 
 ## Repository map
 
@@ -38,8 +60,11 @@ It helps you understand large codebases quickly with dependency mapping, blast-r
 | `index.html` | Main no-build web app (UI + analysis engine) |
 | `card/` | GitHub Action to generate the Codecurrent status card |
 | `tests/` | Core parser/analyzer regression tests and fixtures |
+| `docs/` | Architecture and internals documentation |
 
 ## Quick start
+
+**macOS / Linux**
 
 ```bash
 git clone https://github.com/ayushap18/Codecurrent.git
@@ -47,12 +72,22 @@ cd Codecurrent
 open index.html
 ```
 
+**Windows**
+
+```cmd
+git clone https://github.com/ayushap18/Codecurrent.git
+cd Codecurrent
+start index.html
+```
+
+> **Note:** Some browser APIs (e.g. the File System Access API used for local folder analysis) require a secure context. If features don't load from a `file://` URL, serve the directory with a local HTTP server:
+> ```bash
+> npx serve .
+> # or: python3 -m http.server 8080
+> ```
+> Then open `http://localhost:8080` in your browser.
+
 Then paste `owner/repo` or a full GitHub URL in the app.
-
-## Visual showcase
-
-> **Thumbnail showcase** coming soon...
-> We're preparing a visual preview showing the main interface and card examples. Check back for an updated view of Codecurrent in action.
 
 ## Local analysis flow
 
@@ -65,7 +100,7 @@ All parsing runs locally in your browser session.
 
 ## Codecurrent Card (GitHub Action)
 
-Use the Action from `card/` to publish an auto-updating card to `.github/Codecurrent-card.svg`.
+Use the Action from `card/` to publish an auto-updating SVG health card to your repository.
 
 ```yaml
 name: Codecurrent Card
@@ -84,18 +119,41 @@ jobs:
       - uses: ayushap18/Codecurrent/card@v1
 ```
 
-## Development history (day 1 → today)
+Then embed the card in your README:
 
-| Date | Milestone |
+```md
+![Codecurrent Card](.github/Codecurrent-card.svg)
+```
+
+### Card style gallery
+
+| Style | Preview |
 |---|---|
-| 2025-11-01 | Bootstrapped the first working Codecurrent codebase |
-| 2025-11-05 | Reworked onboarding docs and setup guidance |
-| 2025-11-10 | Redesigned the top logo section for a cleaner brand identity |
-| 2025-11-11 | Card header rendering tweak introduced a compact-view label bug |
-| 2025-11-11 | Fixed compact card header repo label rendering |
-| 2025-12-02 | Added security/tooling automation (CodeQL, CI tests, Dependabot) |
-| 2026-01-14 | Added CONTRIBUTING, SECURITY policy, and issue templates |
-| 2026-05-03 | Consolidated owner/repo references and cleaned release-facing docs |
+| `compact` (default) | ![compact](card/examples/compact.svg) |
+| `compact` + teal accent | ![compact-teal](card/examples/compact-teal.svg) |
+| `compact` + pink accent | ![compact-pink](card/examples/compact-pink.svg) |
+| `row` | ![row](card/examples/row.svg) |
+| `minimal` | ![minimal](card/examples/minimal.svg) |
+| `hero` | ![hero](card/examples/hero.svg) |
+| `detailed` | ![detailed](card/examples/detailed.svg) |
+
+### Action inputs reference
+
+| Input | Default | Description |
+|---|---|---|
+| `output` | `.github/Codecurrent-card.svg` | Path to write the card SVG |
+| `state` | `.github/Codecurrent-card.json` | JSON history file for sparklines and deltas |
+| `theme` | `auto` | `dark` \| `light` \| `auto` (adapts via `prefers-color-scheme`) |
+| `accent` | _(none)_ | Preset (`purple` \| `teal` \| `cyan` \| `green` \| `pink` \| `blue` \| `amber` \| `red`) or any CSS color |
+| `style` | `compact` | `compact` \| `row` \| `minimal` \| `hero` \| `detailed` |
+| `panels` | `grade,scale` | Panels shown when `style=detailed`: `grade`, `scale`, `languages`, `fragility`, `hidden-costs`, `patterns` |
+| `show-grade` | `true` | Show the letter grade |
+| `show-score` | `true` | Show the numeric health score |
+| `receipts` | `false` | Post a thermal-receipt-style PR comment on merge |
+| `sparkline-window` | `30` | Number of recent runs to keep for sparklines/deltas |
+| `pin` | `true` | Show "Powered by Codecurrent" footer link |
+| `commit-message` | `chore: update Codecurrent card [skip ci]` | Commit message for SVG/state file updates |
+| `github-token` | `${{ github.token }}` | Token used to commit and post receipts |
 
 ## Testing
 
@@ -103,6 +161,14 @@ jobs:
 node --test tests/*.test.mjs tests/md-extractors.mjs tests/verify-brain-vault.mjs
 ```
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the full development history.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, PR expectations, and how to add card styles or extend the analyzer.
+
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
