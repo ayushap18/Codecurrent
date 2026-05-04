@@ -2,7 +2,12 @@ import { motion, useMotionValue, useTransform, useScroll, useSpring } from "moti
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Github, Sparkles, Activity } from "lucide-react";
 import { RepoGraph3D } from "./RepoGraph3D";
-import { scrollToSection } from "../navigation";
+import {
+  buildMainAppAnalysisUrl,
+  parseRepoSlug,
+  repoLikelyExists,
+  scrollToSection,
+} from "../navigation";
 
 export function Hero() {
   const ref = useRef<HTMLDivElement>(null);
@@ -12,26 +17,37 @@ export function Hero() {
   const [pingKey, setPingKey] = useState(0);
   const [logs, setLogs] = useState<string[]>([]);
 
-  function analyze() {
+  async function analyze() {
     if (analyzing) return;
+    const repoSlug = parseRepoSlug(repoUrl);
+    if (!repoSlug) {
+      setLogs(["✗ enter a valid GitHub repository (owner/repo)"]);
+      return;
+    }
+
     setAnalyzing(true);
     setPingKey(k => k + 1);
     window.dispatchEvent(new CustomEvent("codecurrent:sonarPing"));
-    window.dispatchEvent(new CustomEvent("codecurrent:setRepo", { detail: repoUrl }));
-    const m = repoUrl.match(/github\.com\/([^/]+\/[^/?#]+)/i);
-    const slug = m ? m[1] : repoUrl;
-    const seq = [
-      `→ resolving ${slug}…`,
-      `→ traversing package graph`,
-      `→ scoring modularity & risk signals`,
-      `→ generating architecture brief`,
-      `✓ ready`,
-    ];
-    setLogs([]);
-    seq.forEach((line, i) => {
-      setTimeout(() => setLogs(prev => [...prev, line]), 350 * (i + 1));
-    });
-    setTimeout(() => setAnalyzing(false), 350 * seq.length + 600);
+    window.dispatchEvent(new CustomEvent("codecurrent:setRepo", { detail: repoSlug }));
+    setLogs([`→ validating ${repoSlug} on GitHub…`]);
+
+    try {
+      const exists = await repoLikelyExists(repoSlug);
+      if (!exists) {
+        setLogs([`✗ repository not found: ${repoSlug}`]);
+        setAnalyzing(false);
+        return;
+      }
+      setLogs(prev => [...prev, "→ opening Codecurrent analyzer…"]);
+      window.location.assign(buildMainAppAnalysisUrl(repoSlug));
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to validate repository";
+      setLogs([`✗ ${message}`]);
+      setAnalyzing(false);
+    }
   }
 
   // syntax-split URL into protocol/host/owner/repo
