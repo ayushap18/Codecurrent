@@ -116,6 +116,7 @@ export function ReportReel() {
     [0, 1],
     [`0vw`, `-${(SLIDES.length - 1) * 100}vw`]
   );
+  const blackCurtainOpacity = useTransform(scrollYProgress, [0, 0.62, 0.76, 1], [0, 0, 1, 1]);
 
   return (
     <section
@@ -125,6 +126,10 @@ export function ReportReel() {
       style={{ height: `${SLIDES.length * 100}vh` }}
     >
       <div className="sticky top-0 h-screen w-screen overflow-hidden">
+        <motion.div
+          style={{ opacity: blackCurtainOpacity }}
+          className="absolute inset-0 z-[1] pointer-events-none bg-[#08020a]"
+        />
         {/* section badge */}
         <div className="absolute top-8 left-8 z-10 flex items-center gap-3 text-[11px] tracking-[0.3em] text-red-300/70">
           <span className="w-8 h-px bg-red-400/60" />
@@ -139,7 +144,7 @@ export function ReportReel() {
 
         <motion.div
           style={{ x }}
-          className="flex h-full"
+          className="relative z-[2] flex h-full"
         >
           {SLIDES.map((s, i) => (
             <SlideView
