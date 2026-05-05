@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 type NodeDef = { id: string; label: string; size: number; color: number; primary?: boolean };
@@ -27,10 +27,11 @@ const EDGES: [string, string][] = [
 
 export function RepoGraph3D({ className = "" }: { className?: string }) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
+    if (!mount || webglUnavailable) return;
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x08020a, 0.04);
@@ -38,7 +39,13 @@ export function RepoGraph3D({ className = "" }: { className?: string }) {
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
     camera.position.set(0, 2, 22);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     mount.appendChild(renderer.domElement);
@@ -310,7 +317,31 @@ export function RepoGraph3D({ className = "" }: { className?: string }) {
         else if (mat) mat.dispose();
       });
     };
-  }, []);
+  }, [webglUnavailable]);
+
+  if (webglUnavailable) {
+    return (
+      <div className={`w-full h-full relative overflow-hidden bg-black ${className}`}>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(239,68,68,0.22),transparent_42%),linear-gradient(rgba(239,68,68,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(239,68,68,0.08)_1px,transparent_1px)] bg-[length:auto,28px_28px,28px_28px]" />
+        <div className="absolute inset-8 rounded-full border border-red-500/20" />
+        <div className="absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-red-400/40 bg-red-500/15 shadow-[0_0_60px_rgba(239,68,68,0.5)]" />
+        {["core", "ui", "api", "auth", "db", "edge", "test", "docs"].map((label, index) => {
+          const angle = (index / 8) * Math.PI * 2;
+          const x = 50 + Math.cos(angle) * 32;
+          const y = 50 + Math.sin(angle) * 26;
+          return (
+            <div
+              key={label}
+              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-red-400/30 bg-red-500/10 px-2 py-1 text-[9px] text-red-100/70"
+              style={{ left: `${x}%`, top: `${y}%`, fontFamily: "ui-monospace, monospace" }}
+            >
+              {label}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return <div ref={mountRef} className={`w-full h-full ${className}`} />;
 }

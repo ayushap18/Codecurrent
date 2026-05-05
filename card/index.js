@@ -1,5 +1,5 @@
 // Codecurrent Card — GitHub Action entry point.
-// Reads Codecurrent's analyzer out of index.html, runs it on the consuming repo,
+// Reads Codecurrent's analyzer out of app.html, runs it on the consuming repo,
 // renders an SVG card, optionally posts a PR receipt comment, then commits the
 // updated card + history file back to the repo.
 
@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { loadInputs } = require('./lib/inputs.js');
-const { loadAnalyzer, locateIndexHtml } = require('./lib/analyzer.js');
+const { loadAnalyzer, locateAnalyzerHtml } = require('./lib/analyzer.js');
 const { buildAnalyzed } = require('./lib/collect.js');
 const { readState, appendRun, writeState, snapshotFromAnalysis } = require('./lib/state.js');
 const { renderCard } = require('./render/card.js');
@@ -47,10 +47,10 @@ async function run() {
   log('analyzing ' + repoRoot);
 
   const actionDir = __dirname;
-  const indexHtmlPath = locateIndexHtml(actionDir, repoRoot);
-  log('analyzer source: ' + indexHtmlPath);
+  const analyzerHtmlPath = locateAnalyzerHtml(actionDir, repoRoot);
+  log('analyzer source: ' + analyzerHtmlPath);
 
-  const { Parser, buildAnalysisData, calcBlast, calcHealth } = loadAnalyzer(indexHtmlPath);
+  const { Parser, buildAnalysisData, calcBlast, calcHealth } = loadAnalyzer(analyzerHtmlPath);
 
   const { analyzed, allFns } = await buildAnalyzed(repoRoot, Parser);
   log('collected ' + analyzed.length + ' files (' + allFns.length + ' functions)');

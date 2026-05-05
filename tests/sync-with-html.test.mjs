@@ -1,5 +1,5 @@
 // Enforces that `Parser.extractMarkdownLinks` / `Parser.resolveMarkdownLink`
-// embedded in index.html produce identical output to the source-of-truth
+// embedded in app.html produce identical output to the source-of-truth
 // implementation in tests/md-extractors.mjs. This prevents silent drift
 // across the two copies that the "Keep in sync" comments rely on.
 
@@ -15,14 +15,14 @@ import {
 } from './md-extractors.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
+const html = readFileSync(join(__dirname, '..', 'app.html'), 'utf8');
 
-// Pull the two method bodies from index.html. They live as `extractMarkdownLinks:function(...)`
+// Pull the two method bodies from app.html. They live as `extractMarkdownLinks:function(...)`
 // entries inside the Parser object, separated by a comma before the next method.
 function sliceMethod(source, name) {
   const needle = `${name}:function`;
   const start = source.indexOf(needle);
-  if (start < 0) throw new Error(`couldn't find ${name} in index.html`);
+  if (start < 0) throw new Error(`couldn't find ${name} in app.html`);
   // Find the opening brace of the function body.
   const openParen = source.indexOf('(', start);
   const closeParen = source.indexOf(')', openParen);
@@ -60,7 +60,7 @@ const cases = [
 
 const J = (v) => JSON.parse(JSON.stringify(v));
 
-test('index.html extractMarkdownLinks matches tests/md-extractors.mjs', () => {
+test('app.html extractMarkdownLinks matches tests/md-extractors.mjs', () => {
   for (const c of cases) {
     assert.deepStrictEqual(J(htmlParser.extractMarkdownLinks(c.content)), J(refExtract(c.content)));
   }
@@ -76,7 +76,7 @@ const resolveCases = [
   ['guide', 'readme.md', 'wikilink'],
   ['./guide', 'docs/readme.md', 'mdlink'],
 ];
-test('index.html resolveMarkdownLink matches tests/md-extractors.mjs', () => {
+test('app.html resolveMarkdownLink matches tests/md-extractors.mjs', () => {
   for (const [t, f, k] of resolveCases) {
     assert.equal(htmlParser.resolveMarkdownLink(t, f, vaultPaths, k), refResolve(t, f, vaultPaths, k));
   }

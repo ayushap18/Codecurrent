@@ -14,8 +14,11 @@ function AppRouter(props) {
   const React = window.React;
   const { useState } = React;
 
-  // Show landing by default, or main app if there's data/repo info
-  const [showLanding, setShowLanding] = useState(true);
+  const params = new URLSearchParams(window.location.search);
+  const hasLaunchRepo = params.has('repo') || params.get('run') === '1';
+
+  // Show the analyzer directly for deep links from the 3D landing page.
+  const [showLanding, setShowLanding] = useState(!hasLaunchRepo);
   const [startingRepo, setStartingRepo] = useState(null);
   const [startingToken, setStartingToken] = useState(null);
   const [startingAuthMethod, setStartingAuthMethod] = useState('none');

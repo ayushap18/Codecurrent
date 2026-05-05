@@ -1,4 +1,4 @@
-// Extract the Codecurrent analyzer block from index.html and run it in a Node vm
+// Extract the Codecurrent analyzer block from app.html and run it in a Node vm
 // context. Mirrors what tests/Codecurrent-golden.test.mjs does — the analyzer is
 // the single source of truth, lives in one file, never drifts.
 
@@ -59,16 +59,22 @@ function loadAnalyzer(htmlPath) {
   };
 }
 
-function locateIndexHtml(actionDir, repoRoot) {
+function locateAnalyzerHtml(actionDir, repoRoot) {
   // 1) Adjacent to the Action (same repo as Codecurrent itself):
-  const adjacent = path.join(actionDir, '..', 'index.html');
+  const adjacent = path.join(actionDir, '..', 'app.html');
   if (fs.existsSync(adjacent)) return adjacent;
   // 2) Repo root (when the Action is run from inside Codecurrent's checkout):
-  const local = path.join(repoRoot, 'index.html');
+  const local = path.join(repoRoot, 'app.html');
   if (fs.existsSync(local)) return local;
   throw new Error(
-    'Could not find index.html. Tried ' + adjacent + ' and ' + local + '.'
+    'Could not find app.html. Tried ' + adjacent + ' and ' + local + '.'
   );
 }
 
-module.exports = { loadAnalyzer, locateIndexHtml, START_MARKER, END_MARKER };
+module.exports = {
+  loadAnalyzer,
+  locateAnalyzerHtml,
+  locateIndexHtml: locateAnalyzerHtml,
+  START_MARKER,
+  END_MARKER,
+};

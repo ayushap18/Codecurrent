@@ -20,7 +20,7 @@ It helps you understand large codebases quickly with dependency mapping, blast-r
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Main no-build web app (UI + analysis engine) |
+| `app.html` | Main no-build web app (UI + analysis engine) |
 | `card/` | GitHub Action to generate the Codecurrent status card |
 | `tests/` | Core parser/analyzer regression tests and fixtures |
 
@@ -29,7 +29,7 @@ It helps you understand large codebases quickly with dependency mapping, blast-r
 ```bash
 git clone https://github.com/ayushap18/Codecurrent.git
 cd Codecurrent
-open index.html
+open app.html
 ```
 
 Then paste `owner/repo` or a full GitHub URL in the app.

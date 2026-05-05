@@ -1,7 +1,7 @@
 services:
   - type: static_site
     name: Codecurrent
-    buildCommand: echo "No build needed for static site"
+    buildCommand: cd "codecurrent landing page" && npm ci && VITE_MAIN_APP_URL=/app.html npm run build
     publishPath: .
     envVars:
       - key: RENDER_BUILD_ENV

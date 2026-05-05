@@ -17,7 +17,7 @@ import { SectionMark } from "./components/SectionMark";
 export default function Frontpage() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-  const cityOpacity = useTransform(scrollYProgress, [0, 0.25, 0.55, 0.7], [0.75, 0.55, 0.25, 0]);
+  const cityOpacity = useTransform(scrollYProgress, [0, 0.3, 0.72, 0.9], [0.75, 0.6, 0.3, 0]);
 
   return (
     <div className="min-h-screen text-white relative" style={{ backgroundColor: "#08020a", overflowX: "clip" }}>

@@ -6,7 +6,7 @@ export const CODECURRENT_CONTACT_URL = `${CODECURRENT_GITHUB_URL}/discussions`;
 export const CODECURRENT_TERMS_URL = `${CODECURRENT_GITHUB_URL}/blob/main/README.md`;
 export const CODECURRENT_PRIVACY_URL = `${CODECURRENT_GITHUB_URL}/blob/main/README.md`;
 export const CODECURRENT_SECURITY_URL = `${CODECURRENT_GITHUB_URL}/blob/main/SECURITY.md`;
-const MAIN_APP_URL = import.meta.env.VITE_MAIN_APP_URL?.trim() || "../index.html";
+const MAIN_APP_URL = import.meta.env.VITE_MAIN_APP_URL?.trim() || "./app.html";
 
 export function scrollToSection(sectionId: string) {
   const section = document.getElementById(sectionId);

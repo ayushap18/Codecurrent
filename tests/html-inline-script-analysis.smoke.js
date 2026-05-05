@@ -4,12 +4,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const repoRoot = path.resolve(__dirname, '..');
-const htmlSource = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+const htmlSource = fs.readFileSync(path.join(repoRoot, 'app.html'), 'utf8');
 const parserStart = htmlSource.indexOf('const Parser={');
 const parserEnd = htmlSource.indexOf('\nvar GitHub={', parserStart);
 
 if (parserStart === -1 || parserEnd === -1) {
-  throw new Error('Could not locate Parser source in index.html');
+  throw new Error('Could not locate Parser source in app.html');
 }
 
 const context = {
@@ -123,6 +123,6 @@ assert.deepEqual(
   'Multi-script container files should analyze every executable script block'
 );
 
-assert(Parser.extract(htmlSource, 'index.html').length > 20, 'The repo index.html should now surface inline functions');
+assert(Parser.extract(htmlSource, 'app.html').length > 20, 'The repo app.html should now surface inline functions');
 
 console.log('HTML inline script analysis smoke tests passed');

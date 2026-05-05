@@ -315,12 +315,36 @@ function SlideView({
 
 function getProgressRange(index: number, total: number): [number, number, number] {
   if (total <= 0) return [0, 0.5, 1];
-  const center = index / total;
+  const epsilon = 0.0001;
+  let center = index / total;
   const half = 0.5 / total;
-  const start = Math.max(0, center - half);
-  const end = Math.min(1, center + half);
-  const clampedCenter = Math.min(end, Math.max(start, center));
-  return [start, clampedCenter, end];
+  let start = center - half;
+  let end = center + half;
+
+  // Keep the window width/shape near the edges instead of flattening.
+  if (start < 0) {
+    const shift = -start;
+    start = 0;
+    center += shift;
+    end += shift;
+  }
+  if (end > 1) {
+    const shift = end - 1;
+    end = 1;
+    center -= shift;
+    start -= shift;
+  }
+
+  start = Math.max(0, start);
+  end = Math.min(1, end);
+  center = Math.max(start, Math.min(end, center));
+
+  // Ensure strictly increasing offsets for WAAPI.
+  if (center <= start) center = Math.min(end, start + epsilon);
+  if (end <= center) end = Math.min(1, center + epsilon);
+  if (center <= start) start = Math.max(0, center - epsilon);
+
+  return [start, center, end];
 }
 
 function BriefModalPortal({ slide, onClose }: { slide: Slide; onClose: () => void }) {

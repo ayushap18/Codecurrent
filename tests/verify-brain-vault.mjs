@@ -1,5 +1,5 @@
 // End-to-end verification: run the same extractor pipeline Phase 2.5 runs in
-// index.html, against the real Brain vault, and emit the same export shape
+// app.html, against the real Brain vault, and emit the same export shape
 // that exportJSON produces. Proves the parser works on the real-world fixture.
 
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';

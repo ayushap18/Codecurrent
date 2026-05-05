@@ -49,9 +49,9 @@ Router component that manages navigation between landing page and main app.
 - Passes initial repo/token to main app
 - Allows "Back to Landing" navigation from main app
 
-## Integration with index.html
+## Integration with app.html
 
-The components are loaded as separate scripts in `index.html`:
+The components are loaded as separate scripts in `app.html`:
 
 ```html
 <div id="root"></div>
@@ -100,12 +100,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 **Current (exclusive-features):**
 ```
-index.html (7195 lines, monolithic)
+app.html (7195 lines, monolithic)
 ```
 
 **New (new-frontend):**
 ```
-index.html (imports components)
+app.html (imports components)
 ├── components/landing.js
 └── components/router.js
 ```

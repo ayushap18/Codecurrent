@@ -2,7 +2,7 @@
 
 A GitHub Action that drops a slick auto-updating SVG card on your README — health grade, scale, fragility, hidden costs — recomputed every merge by [Codecurrent](https://github.com/ayushap18/Codecurrent).
 
-The card uses the **same analyzer** as the Codecurrent web app. There's no separate parser, no version drift — the Action reads Codecurrent's `index.html` and runs its analyzer in a Node `vm`.
+The card uses the **same analyzer** as the Codecurrent web app. There's no separate parser, no version drift — the Action reads Codecurrent's `app.html` and runs its analyzer in a Node `vm`.
 
 ## Quick start
 

@@ -78,6 +78,7 @@ export const RepoCity3D = forwardRef<RepoCityHandle, Props>(function RepoCity3D(
   const scrollProg = useRef(0);
   const seedRef = useRef("vercel/next.js");
   const rebuildRef = useRef<(() => void) | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   const [hover, setHover] = useState<{
     x: number;
@@ -97,7 +98,7 @@ export const RepoCity3D = forwardRef<RepoCityHandle, Props>(function RepoCity3D(
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
+    if (!mount || webglUnavailable) return;
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x08020a, 0.025);
@@ -106,7 +107,13 @@ export const RepoCity3D = forwardRef<RepoCityHandle, Props>(function RepoCity3D(
     camera.position.set(28, 22, 28);
     camera.lookAt(0, 2, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
     mount.appendChild(renderer.domElement);
@@ -606,7 +613,32 @@ export const RepoCity3D = forwardRef<RepoCityHandle, Props>(function RepoCity3D(
         mount.removeChild(renderer.domElement);
       }
     };
-  }, [density, intensity, scrollDriven, interactive]);
+  }, [density, intensity, scrollDriven, interactive, webglUnavailable]);
+
+  if (webglUnavailable) {
+    return (
+      <div className="absolute inset-0 w-full h-full overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(239,68,68,0.24),transparent_44%),linear-gradient(rgba(239,68,68,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(239,68,68,0.06)_1px,transparent_1px)] bg-[length:auto,90px_90px,90px_90px]" />
+        <div className="absolute left-1/2 top-[48%] h-[42vh] w-[86vw] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-red-500/10 bg-red-950/10 blur-[1px]" />
+        {Array.from({ length: 44 }).map((_, index) => {
+          const col = index % 11;
+          const row = Math.floor(index / 11);
+          const height = 24 + ((index * 19) % 84);
+          return (
+            <div
+              key={index}
+              className="absolute bottom-[18%] w-5 rounded-t-sm border border-red-400/20 bg-gradient-to-t from-red-950/30 to-red-400/25 shadow-[0_0_24px_rgba(239,68,68,0.18)]"
+              style={{
+                left: `${13 + col * 7.2 + row * 1.8}%`,
+                height,
+                opacity: 0.38 + row * 0.1,
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <>
