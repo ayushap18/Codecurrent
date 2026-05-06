@@ -4187,10 +4187,26 @@ function App(){
         var params=new URLSearchParams(window.location.search);
         var repo=params.get('repo');
         var shouldAutoRun=params.get('run')==='1';
+        var launch=params.get('launch');
+        if(launch&&/^[a-zA-Z0-9_.:-]+$/.test(launch)){
+            try{
+                var raw=sessionStorage.getItem('codecurrent.launchAuth:'+launch);
+                if(raw){
+                    sessionStorage.removeItem('codecurrent.launchAuth:'+launch);
+                    var launchAuth=JSON.parse(raw);
+                    if(launchAuth&&launchAuth.authMethod){
+                        setAuthMethod(launchAuth.authMethod);
+                        setToken(launchAuth.token||'');
+                        setAppId(launchAuth.appId||'');
+                        setPrivateKey(launchAuth.privateKey||'');
+                    }
+                }
+            }catch(e){}
+        }
         if(repo&&repo.length<200&&!repo.includes('{')&&/^[a-zA-Z0-9_.\/-]+$/.test(repo)){
             setRepoUrl(repo);
             if(shouldAutoRun){
-                setTimeout(function(){var btn=document.getElementById('analyze-btn');if(btn)btn.click();},500);
+                setTimeout(function(){var btn=document.getElementById('analyze-btn');if(btn)btn.click();},750);
             }
         }
     },[]);

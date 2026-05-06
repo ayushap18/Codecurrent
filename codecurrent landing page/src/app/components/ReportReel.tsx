@@ -131,8 +131,8 @@ export function ReportReel() {
           className="absolute inset-0 z-[1] pointer-events-none bg-[#08020a]"
         />
         {/* section badge */}
-        <div className="absolute top-8 left-8 z-10 flex items-center gap-3 text-[11px] tracking-[0.3em] text-red-300/70">
-          <span className="w-8 h-px bg-red-400/60" />
+        <div className="absolute top-8 left-8 z-[5] flex items-center gap-3 rounded-full border border-red-400/25 bg-black/55 px-4 py-2 text-[11px] tracking-[0.3em] text-red-50/90 shadow-[0_0_24px_rgba(239,68,68,0.25)] backdrop-blur-xl">
+          <span className="w-8 h-px bg-red-300" />
           SECTION 05 · THE REEL
         </div>
         {/* progress dots */}
@@ -188,7 +188,7 @@ function Dot({ index, scrollYProgress }: { index: number; scrollYProgress: any }
   return (
     <motion.div
       style={{ scale, opacity }}
-      className="w-1.5 h-1.5 rounded-full bg-red-400 shadow-[0_0_8px_rgba(239,68,68,0.9)]"
+      className="w-2 h-2 rounded-full bg-red-200 shadow-[0_0_14px_rgba(255,120,120,1)]"
     />
   );
 }

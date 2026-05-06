@@ -31,17 +31,21 @@ export function parseRepoSlug(input: string) {
   return `${slugMatch[1]}/${slugMatch[2].replace(/\.git$/i, "")}`;
 }
 
-export function buildMainAppAnalysisUrl(repoSlug: string) {
+export function buildMainAppAnalysisUrl(repoSlug: string, launchId?: string) {
   const url = new URL(MAIN_APP_URL, window.location.href);
   url.search = "";
   url.searchParams.set("repo", repoSlug);
   url.searchParams.set("run", "1");
+  if (launchId) url.searchParams.set("launch", launchId);
   return url.toString();
 }
 
-export async function repoLikelyExists(repoSlug: string) {
+export async function repoLikelyExists(repoSlug: string, token?: string) {
   const response = await fetch(`https://api.github.com/repos/${repoSlug}`, {
-    headers: { Accept: "application/vnd.github+json" },
+    headers: {
+      Accept: "application/vnd.github+json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
   });
   if (response.status === 404) return false;
   return true;

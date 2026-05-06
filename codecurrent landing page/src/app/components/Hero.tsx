@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useTransform, useScroll, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Github, Sparkles, Activity } from "lucide-react";
+import { ArrowRight, Github, Activity, Eye, KeyRound, Search, Shield, X } from "lucide-react";
 import { RepoGraph3D } from "./RepoGraph3D";
 import {
   buildMainAppAnalysisUrl,
@@ -13,6 +13,11 @@ export function Hero() {
   const ref = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [repoUrl, setRepoUrl] = useState("https://github.com/vercel/next.js");
+  const [authMethod, setAuthMethod] = useState<"none" | "pat" | "github_app">("none");
+  const [token, setToken] = useState("");
+  const [appId, setAppId] = useState("");
+  const [privateKey, setPrivateKey] = useState("");
+  const [showKeyModal, setShowKeyModal] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [pingKey, setPingKey] = useState(0);
   const [logs, setLogs] = useState<string[]>([]);
@@ -24,22 +29,51 @@ export function Hero() {
       setLogs(["✗ enter a valid GitHub repository (owner/repo)"]);
       return;
     }
+    if (authMethod === "pat" && !token.trim()) {
+      setLogs(["✗ paste a Personal Access Token or switch to No Auth"]);
+      return;
+    }
+    if (authMethod === "github_app") {
+      if (!appId.trim()) {
+        setLogs(["✗ enter the GitHub App ID"]);
+        return;
+      }
+      if (!privateKey.trim()) {
+        setLogs(["✗ set the GitHub App private key"]);
+        return;
+      }
+    }
 
     setAnalyzing(true);
     setPingKey(k => k + 1);
     window.dispatchEvent(new CustomEvent("codecurrent:sonarPing"));
     window.dispatchEvent(new CustomEvent("codecurrent:setRepo", { detail: repoSlug }));
-    setLogs([`→ validating ${repoSlug} on GitHub…`]);
+    setLogs([authMethod === "github_app" ? `→ preparing GitHub App launch for ${repoSlug}…` : `→ validating ${repoSlug} on GitHub…`]);
 
     try {
-      const exists = await repoLikelyExists(repoSlug);
-      if (!exists) {
-        setLogs([`✗ repository not found: ${repoSlug}`]);
-        setAnalyzing(false);
-        return;
+      if (authMethod !== "github_app") {
+        const exists = await repoLikelyExists(repoSlug, authMethod === "pat" ? token.trim() : undefined);
+        if (!exists) {
+          setLogs([`✗ repository not found: ${repoSlug}`]);
+          setAnalyzing(false);
+          return;
+        }
       }
+      const launchId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      sessionStorage.setItem(
+        `codecurrent.launchAuth:${launchId}`,
+        JSON.stringify({
+          authMethod,
+          token: authMethod === "pat" ? token : "",
+          appId: authMethod === "github_app" ? appId : "",
+          privateKey: authMethod === "github_app" ? privateKey : "",
+        })
+      );
       setLogs(prev => [...prev, "→ opening Codecurrent analyzer…"]);
-      window.location.assign(buildMainAppAnalysisUrl(repoSlug));
+      window.location.assign(buildMainAppAnalysisUrl(repoSlug, launchId));
     } catch (error) {
       const message =
         error instanceof Error
@@ -48,6 +82,26 @@ export function Hero() {
       setLogs([`✗ ${message}`]);
       setAnalyzing(false);
     }
+  }
+
+  function changeAuthMethod(method: "none" | "pat" | "github_app") {
+    setAuthMethod(method);
+    if (method !== "pat") setToken("");
+    if (method !== "github_app") {
+      setAppId("");
+      setPrivateKey("");
+    }
+    setLogs([]);
+  }
+
+  function loadDemoRepo() {
+    setRepoUrl("vercel/next.js");
+    setAuthMethod("none");
+    setToken("");
+    setAppId("");
+    setPrivateKey("");
+    setLogs(["Demo repo loaded. Press Analyze GitHub Repo to fetch the live report."]);
+    window.dispatchEvent(new CustomEvent("codecurrent:setRepo", { detail: "vercel/next.js" }));
   }
 
   // syntax-split URL into protocol/host/owner/repo
@@ -165,53 +219,114 @@ export function Hero() {
               transition={{ delay: 0.7 }}
               className="mt-9 max-w-xl"
             >
-              <div className="group relative rounded-2xl p-[1px] bg-gradient-to-r from-red-500/40 via-orange-400/30 to-red-700/40 shadow-[0_10px_50px_-10px_rgba(239,68,68,0.5)]">
-                <div className="rounded-2xl bg-black/70 backdrop-blur-xl p-2 flex items-center gap-2">
-                  <div className="pl-3 pr-1 text-red-400/70">
-                    <Github className="w-4 h-4" />
-                  </div>
-                  {/* syntax-highlighted overlay + transparent input */}
-                  <div
-                    className="relative flex-1 cursor-text"
-                    onClick={() => inputRef.current?.focus()}
-                    style={{ fontFamily: "ui-monospace, monospace" }}
-                  >
-                    <div className="absolute inset-0 flex items-center pointer-events-none py-2 text-sm whitespace-pre overflow-hidden">
-                      <span className="text-red-100/35">{seg.protocol}</span>
-                      <span className="text-red-100/35">{seg.host}</span>
-                      <span className="text-red-200/95">{seg.owner}</span>
-                      <span className="text-red-300">{seg.repo}</span>
-                      <span className="text-red-100/35">{seg.rest}</span>
-                    </div>
-                    <input
-                      ref={inputRef}
-                      value={repoUrl}
-                      onChange={(e) => setRepoUrl(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === "Enter") analyze(); }}
-                      className="relative w-full bg-transparent outline-none text-transparent caret-red-400 placeholder:text-red-100/30 py-2 text-sm"
+              <div className="group relative rounded-3xl border border-red-500/25 bg-gradient-to-br from-red-950/45 via-black/72 to-red-950/25 p-3 shadow-[0_24px_80px_-24px_rgba(239,68,68,0.75)] backdrop-blur-2xl">
+                <div className="rounded-2xl border border-red-100/15 bg-black/70 px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <Github className="h-4 w-4 text-red-300/70" />
+                    <div
+                      className="relative flex-1 cursor-text"
+                      onClick={() => inputRef.current?.focus()}
                       style={{ fontFamily: "ui-monospace, monospace" }}
-                      placeholder="https://github.com/owner/repo"
-                      data-cursor="hover"
-                    />
+                    >
+                      <div className="absolute inset-0 flex items-center pointer-events-none text-sm whitespace-pre overflow-hidden">
+                        <span className="text-red-100/35">{seg.protocol}</span>
+                        <span className="text-red-100/35">{seg.host}</span>
+                        <span className="text-red-100/95">{seg.owner}</span>
+                        <span className="text-red-300">{seg.repo}</span>
+                        <span className="text-red-100/35">{seg.rest}</span>
+                      </div>
+                      <input
+                        ref={inputRef}
+                        value={repoUrl}
+                        onChange={(e) => setRepoUrl(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") analyze(); }}
+                        className="relative w-full bg-transparent outline-none text-transparent caret-red-300 placeholder:text-red-100/30 text-sm"
+                        style={{ fontFamily: "ui-monospace, monospace" }}
+                        placeholder="https://github.com/owner/repo"
+                        data-cursor="hover"
+                      />
+                    </div>
                   </div>
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <button
                     onClick={analyze}
-                    disabled={analyzing}
+                    disabled={analyzing || !repoUrl}
                     data-cursor="hover"
-                    className="group/btn relative flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-b from-red-500 to-red-700 text-white text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_6px_20px_-6px_rgba(239,68,68,0.8)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_10px_30px_-6px_rgba(239,68,68,1)] transition-all disabled:opacity-90"
+                    className="group/btn relative flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff4f63] to-[#ff7848] px-4 text-sm font-semibold text-black shadow-[0_14px_34px_-16px_rgba(255,80,70,1)] transition hover:brightness-110 disabled:opacity-70"
+                    style={{ fontFamily: "ui-monospace, monospace" }}
                   >
                     {analyzing ? (
                       <>
-                        <span className="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                        Scanning…
+                        <span className="w-3.5 h-3.5 rounded-full border-2 border-black/30 border-t-black animate-spin" />
+                        Scanning...
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Search className="w-4 h-4" />
                         Analyze GitHub Repo
                       </>
                     )}
                   </button>
+                  <button
+                    onClick={loadDemoRepo}
+                    type="button"
+                    data-cursor="hover"
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-red-100/15 bg-red-100/5 px-4 text-sm font-semibold text-red-50 transition hover:border-red-300/40 hover:bg-red-100/10"
+                    style={{ fontFamily: "ui-monospace, monospace" }}
+                  >
+                    <Eye className="w-4 h-4" />
+                    View Demo Report
+                  </button>
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                  <select
+                    value={authMethod}
+                    onChange={(e) => changeAuthMethod(e.target.value as "none" | "pat" | "github_app")}
+                    className="min-h-11 rounded-xl border border-red-100/15 bg-black/70 px-3 text-sm text-red-50 outline-none transition focus:border-red-300/60"
+                    style={{ fontFamily: "ui-monospace, monospace" }}
+                    aria-label="Authentication Method"
+                  >
+                    <option value="none">No Auth / continue public</option>
+                    <option value="pat">Token (PAT)</option>
+                    <option value="github_app">GitHub App</option>
+                  </select>
+                  {authMethod === "pat" && (
+                    <input
+                      value={token}
+                      onChange={(e) => setToken(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") analyze(); }}
+                      type="password"
+                      aria-label="GitHub Token"
+                      placeholder="Paste a new GitHub token"
+                      className="min-h-11 rounded-xl border border-red-100/15 bg-black/70 px-3 text-sm text-red-50 outline-none transition placeholder:text-red-100/30 focus:border-red-300/60"
+                      style={{ fontFamily: "ui-monospace, monospace" }}
+                    />
+                  )}
+                  {authMethod === "github_app" && (
+                    <div className="grid gap-3 sm:grid-cols-[110px_minmax(0,1fr)]">
+                      <input
+                        value={appId}
+                        onChange={(e) => setAppId(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") analyze(); }}
+                        aria-label="App ID"
+                        placeholder="App ID"
+                        className="min-h-11 rounded-xl border border-red-100/15 bg-black/70 px-3 text-sm text-red-50 outline-none transition placeholder:text-red-100/30 focus:border-red-300/60"
+                        style={{ fontFamily: "ui-monospace, monospace" }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKeyModal(true)}
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100/15 bg-black/70 px-3 text-sm text-red-50 transition hover:border-red-300/40"
+                        style={{ fontFamily: "ui-monospace, monospace" }}
+                      >
+                        {privateKey ? <KeyRound className="w-4 h-4 text-emerald-300" /> : <Shield className="w-4 h-4 text-red-300" />}
+                        {privateKey ? "Private key set" : "Set GitHub App key"}
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {/* sonar ping overlay */}
                 {pingKey > 0 && (
@@ -220,7 +335,7 @@ export function Hero() {
                     initial={{ scale: 0.6, opacity: 0.7 }}
                     animate={{ scale: 1.4, opacity: 0 }}
                     transition={{ duration: 1.4, ease: "easeOut" }}
-                    className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-red-400/60"
+                    className="pointer-events-none absolute inset-0 rounded-3xl border-2 border-red-400/60"
                   />
                 )}
               </div>
@@ -239,13 +354,9 @@ export function Hero() {
                   ))}
                 </motion.div>
               )}
-              <div className="mt-4 flex items-center gap-3 text-xs text-red-100/40">
-                <button
-                  type="button"
-                  onClick={() => scrollToSection("demo")}
-                  className="hover:text-red-300 transition flex items-center gap-1.5"
-                >
-                  View Demo Report <ArrowRight className="w-3 h-3" />
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-red-100/40">
+                <button type="button" onClick={() => scrollToSection("demo")} className="hover:text-red-300 transition flex items-center gap-1.5">
+                  Browse report reel <ArrowRight className="w-3 h-3" />
                 </button>
                 <span className="w-1 h-1 rounded-full bg-red-500/40" />
                 <span>No auth required for public repos</span>
@@ -516,6 +627,42 @@ export function Hero() {
           </motion.div>
         </div>
       </motion.div>
+      {showKeyModal && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm" onClick={() => setShowKeyModal(false)}>
+          <div className="w-full max-w-2xl rounded-2xl border border-red-500/25 bg-[#10060a] shadow-[0_24px_80px_rgba(0,0,0,0.55)]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-red-500/15 px-5 py-4">
+              <div className="flex items-center gap-2 text-sm text-red-50" style={{ fontFamily: "ui-monospace, monospace" }}>
+                <KeyRound className="h-4 w-4 text-red-300" />
+                GitHub App Private Key
+              </div>
+              <button type="button" onClick={() => setShowKeyModal(false)} className="rounded-lg p-1 text-red-100/50 hover:bg-red-100/10 hover:text-red-50">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-4 p-5">
+              <p className="text-sm leading-relaxed text-red-100/55">
+                Paste the private key from your GitHub App. It is stored only in this browser tab for the handoff into the analyzer.
+              </p>
+              <textarea
+                value={privateKey}
+                onChange={(e) => setPrivateKey(e.target.value)}
+                rows={9}
+                placeholder={"-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----"}
+                className="w-full rounded-xl border border-red-100/15 bg-black/60 p-3 text-sm text-red-50 outline-none placeholder:text-red-100/25 focus:border-red-300/60"
+                style={{ fontFamily: "ui-monospace, monospace" }}
+              />
+              <div className="flex justify-between gap-3">
+                <button type="button" onClick={() => setPrivateKey("")} className="rounded-xl border border-red-100/15 px-4 py-2 text-sm text-red-100/70 hover:bg-red-100/10">
+                  Clear Key
+                </button>
+                <button type="button" onClick={() => setShowKeyModal(false)} className="rounded-xl bg-gradient-to-r from-[#ff4f63] to-[#ff7848] px-5 py-2 text-sm font-semibold text-black">
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
